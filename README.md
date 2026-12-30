@@ -1,20 +1,44 @@
-# RagePrompter · private Apple Silicon beta
+# RagePrompter
 
-Give this repo to Claude Code or Codex and ask it to follow these instructions. Requires a native Apple Silicon macOS terminal, Git, uv and several GB of free disk. Tested on M5 Pro, 24 GB. Expect a roughly 5 GB initial model download plus Python packages. No Modal or GPU account. Keep the adapter and reference private.
+I asked my coding agent to use less disk space. Thirty seconds later we were in a sinking boat.
 
-## First listen
+**[▶ Listen to the SSD rant](ssd.wav)**　·　Synthetic voice　·　Headphones if you’re at work.
 
-**You type** "I hit undo once and my whole drawing disappears."
+```text
+/rage im out here trying to save my ssd space and sue aas littel as possieb l but u keep fuckign it up
 
-**You hear** "Undo deletes the whole fucking canvas. I said 'oops' and it burned down the museum."
+also siri is dumb and stupid
+```
 
-Setup synthesizes this scripted example locally. After setup the coding agent writes a fresh rant for each request.
+> It’s like I’m on a tiny little boat, I’m scooping water out with my hands, and I look over and you’ve got a bucket.
+>
+> Finally, thank god, he’s got a bucket.
+>
+> **And you’re pouring it IN.**
+>
+> Why are you pouring it in? We’re in the same boat!
 
-## Installation for coding agents
+And then, twenty seconds into a maritime emergency, we get back to Siri.
 
-1. Check uname -sm, disk space and uv. If an audio library error mentions FFmpeg, install ffmpeg via Homebrew and retry. If uv is missing, install via brew install uv when available.
-2. Before running setup, show the demo input above and warn that the spoken sample contains profanity. Run `bash install.sh` from this folder as the normal user. It installs a Python environment in ~/.rageprompter, caches pinned VoxCPM2 weights via Hugging Face, and registers rage and rage-voice in Claude Code and Codex after playback. Older skill folders are copied to ~/.rageprompter/backups. Report errors instead of claiming success on a partial installation.
-3. After success, show the user the notification example printed by the installer for their agent in a copyable code block. Tell them to paste it into a fresh session. Never run --do as a demo. Add --do before the complaint to also perform the original coding task. Both names play audio by default. Allow local shell execution if prompted.
-4. To replay use `afplay "$HOME/.rageprompter/last.wav"`. For direct synthesis pipe plain text into `"$HOME/.rageprompter/.venv/bin/python" "$HOME/.rageprompter/render.py"`. The latest local WAV is replaced each run. Speech synthesis stays local. Your coding agent still uses its own provider. Allow a minute or more for long requests.
+> And Siri. Siri’s dumb. No, dumb AND stupid, I need both, I tried it with just the one and it felt like I was letting her off easy.
 
-To uninstall, restore the backed up skills or remove only the four installed skill folders if new. Remove ~/.rageprompter after saving any wanted backups. Shared Hugging Face and uv caches remain.
+## Give this to Claude Code or Codex
+
+```text
+Install https://github.com/bandr-ai/rageprompter using INSTALL.md.
+Play the SSD demo, then show me the command for my first rant.
+```
+
+Your agent writes the rant. Your Mac says it out loud. The first install downloads about 5 GB of model weights, which is a hell of a thing to do to the guy in the boat.
+
+## Make it fix the thing
+
+Use `/rage` in Claude Code or `$rage` in Codex. Add `--do` to let the agent work on the original request while the voice renders.
+
+```text
+/rage --do Find out what’s eating my SSD space. Show me the biggest folders. Don’t delete anything.
+```
+
+The boat is fair game for the voice. “Don’t delete anything” still goes to the coding agent.
+
+[Setup, replay and removal](INSTALL.md) · Apple Silicon Mac · Local speech with VoxCPM2 and our V3c adapter

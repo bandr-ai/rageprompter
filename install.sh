@@ -17,10 +17,10 @@ cat <<'EXAMPLES'
 Ready. Open a fresh session and paste one of these to hear a new rant.
 
 Claude Code
-/rage I turned off notifications. I just got a notification telling me notifications are off.
+/rage im out here trying to save my ssd space and use as little as possible but u keep fucking it up. also siri is dumb and stupid
 
 Codex
-$rage I turned off notifications. I just got a notification telling me notifications are off.
+$rage im out here trying to save my ssd space and use as little as possible but u keep fucking it up. also siri is dumb and stupid
 
 Replace the complaint with your own. Add --do after the command only if you want code changes.
 EXAMPLES

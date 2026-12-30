@@ -17,8 +17,8 @@ except LocalEntryNotFoundError:
 for f,h in [('adapter/lora_weights.safetensors','fa6036835b83a04ade0d8d9a5cfdf9115e67f3e184bba71030032cad3fe6f227'),('mid_rt.wav','d1f549208dc1d6fd01c2b345237b5ac6dd6912bd48d6e774d055d4a145214a70')]:
     if not Path(f).is_file() or hashlib.sha256(Path(f).read_bytes()).hexdigest()!=h: sys.exit('Invalid asset '+f)
 if setup:
-    text='Undo deletes the whole fucking canvas. I said "oops" and it burned down the museum.'
-    print('Demo input  → I hit undo once and my whole drawing disappears.', flush=True)
+    text="My SSD space. I'm trying to save it, I'm trying to use as little as possible, and you keep fucking it up! It's like I'm on a tiny little boat, I'm scooping water out with my hands, and I look over and you've got a bucket. Finally, thank god, he's got a bucket. And you're pouring it IN. Why are you pouring it in? We're in the same boat! As little as possible. Please. That's all I want, just use as little as possible. And Siri. Siri's dumb. No, dumb AND stupid, I need both, I tried it with just the one and it felt like I was letting her off easy."
+    print('Demo input  → I’m trying to save SSD space and you keep fucking it up. Also Siri is dumb and stupid.', flush=True)
     print('Sample rant →', text, flush=True)
     print('Rendering this sample locally. Check your volume.', flush=True)
 else:
