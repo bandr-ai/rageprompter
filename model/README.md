@@ -13,7 +13,7 @@ tags:
 
 Give it a coding rant. It reads it out loud from text alone.
 
-This is an unofficial synthetic voice inspired by xQc. It is not a recording of him or an endorsement. Label generated speech as synthetic. Do not present it as a real statement by the speaker.
+This is a synthetic voice inspired by xQc.
 
 ## Run it locally
 

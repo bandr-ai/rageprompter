@@ -4,7 +4,7 @@ Turn a one-line coding complaint into a full-blown spoken meltdown.
 
 RagePrompter runs inside **Claude Code** and **Codex**. Your agent writes the rant, your Mac reads it out loud, and with `--do` the agent gets to work on your original request.
 
-The voice is an unofficial, synthetic take on xQc. We trained the voice entirely with **[OpenTrain](https://github.com/bandr-ai/opentrain)**. [Train your own model →](https://github.com/bandr-ai/opentrain#quickstart)
+It’s a synthetic voice inspired by xQc. We trained the voice entirely with **[OpenTrain](https://github.com/bandr-ai/opentrain)**. [Train your own model →](https://github.com/bandr-ai/opentrain#quickstart)
 
 ## Install
 
