@@ -1,4 +1,4 @@
-import os, re, sys, subprocess, hashlib, tempfile
+import os, sys, subprocess, hashlib, tempfile
 from pathlib import Path
 os.chdir(Path(__file__).resolve().parent)
 os.environ['VOXCPM_MPS_DTYPE']='float32'
@@ -24,7 +24,8 @@ if setup:
 else:
     text=sys.stdin.read().strip()
 if not 1<=len(text)<=1200: sys.exit('Expected 1 to 1200 characters on stdin')
-text=re.sub(r'\b[A-Z]{4,}\b',lambda m:m[0].lower(),text)
+from speech import speech_text
+text=speech_text(text)
 import torch,numpy as np,soundfile as sf
 from voxcpm import VoxCPM
 model=VoxCPM.from_pretrained(path,load_denoiser=False,optimize=False,device='mps',lora_weights_path='adapter')

@@ -12,6 +12,7 @@ for agent,key in [('codex','CODEX_HOME'),('claude','CLAUDE_CONFIG_DIR')]:
         if agent=='claude': text=text.replace('---\nname:', '---\ndisable-model-invocation: true\nname:')
         text+="""
 ## Required local playback
+Keep visual emphasis in the displayed rant. For playback only, read the same words in context and use normal sentence case. Preserve technical names. Use spaced letters for deliberate spelling or an ambiguous initialism ("the IT department" becomes "the I T department", "pour IT IN" becomes "pour it in"). Keep SSD as SSD. Use punctuation for stress. Never change numbers, negations, wording or the original coding request. Do this in the same writing pass.
 For every invocation, write the rant yourself, show it and immediately run this exact shell pattern, replacing the sample line with just the rant (under 1200 characters). Use a quoted heredoc with a unique delimiter absent from the rant. Never interpolate text into commands. No Modal, external TTS or separate skill. Use only non-sensitive speech. With --do start playback in background if available and continue the original task. Check the exit status before claiming playback. Report failures and the WAV path if available.
 
     "$HOME/.rageprompter/.venv/bin/python" "$HOME/.rageprompter/render.py" <<'RAGE_END_84'
