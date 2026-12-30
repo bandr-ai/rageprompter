@@ -1,4 +1,4 @@
-import os, sys, subprocess, hashlib, tempfile, shlex
+import json, re, os, sys, subprocess, hashlib, tempfile, shlex
 from pathlib import Path
 
 AFPLAY = '/usr/bin/afplay'
@@ -27,6 +27,57 @@ def play(out, after=()):
         say(line)
 
 
+V5_SHA = 'f817d0809f8219d9e0e2682268ca6460a404e6e4b91dbdca6fec7bd26a38e57e'
+
+
+CONFIG = Path('model.json')
+
+
+def overrides():
+    return {key: os.environ['RAGEPROMPTER_MERGED_' + key] for key in ('DIR', 'REPO', 'REVISION')
+            if os.getenv('RAGEPROMPTER_MERGED_' + key)}
+
+
+def save_model():
+    settings = overrides()
+    if not settings:
+        CONFIG.unlink(missing_ok=True)
+        return
+    with tempfile.NamedTemporaryFile('w', dir='.', delete=False) as tmp:
+        json.dump(settings, tmp)
+    os.replace(tmp.name, CONFIG)
+
+
+def resolve_model(setup):
+    settings = overrides()
+    if not settings and not setup and CONFIG.exists():
+        settings = json.loads(CONFIG.read_text())
+    local = settings.get('DIR')
+    repo = settings.get('REPO')
+    revision = settings.get('REVISION')
+    if local:
+        folder = Path(local).expanduser()
+        if not folder.is_absolute() or not (folder / 'model.safetensors').is_file():
+            sys.exit('RAGEPROMPTER_MERGED_DIR must be an absolute path to a merged snapshot')
+        return str(folder), False
+    use_adapter = not (repo or revision)
+    if use_adapter:
+        repo = 'openbmb/VoxCPM2'
+        revision = '7936080b41163874f38610f46f438e2c0757f9fd'
+        weights = Path('adapter/lora_weights.safetensors')
+        if not weights.is_file() or hashlib.sha256(weights.read_bytes()).hexdigest() != V5_SHA:
+            sys.exit('Missing or invalid V5 adapter. Run bash install.sh again.')
+    elif not repo or not re.fullmatch('[0-9a-f]{40}', revision or ''):
+        sys.exit('Set RAGEPROMPTER_MERGED_REPO and RAGEPROMPTER_MERGED_REVISION (full commit SHA)')
+    from huggingface_hub import snapshot_download
+    from huggingface_hub.errors import LocalEntryNotFoundError
+    try:
+        path = snapshot_download(repo, revision=revision, ignore_patterns=['*.md'], local_files_only=not setup)
+    except LocalEntryNotFoundError:
+        sys.exit('Model cache missing. Run bash install.sh again with internet access.')
+    return path, use_adapter
+
+
 def main():
     os.chdir(Path(__file__).resolve().parent)
     os.environ['VOXCPM_MPS_DTYPE'] = 'float32'
@@ -40,14 +91,7 @@ def main():
     except BlockingIOError:
         say('Waiting for another rant to finish')
         fcntl.flock(lock, fcntl.LOCK_EX)
-    from huggingface_hub import snapshot_download
-    from huggingface_hub.errors import LocalEntryNotFoundError
-    try:
-        path = snapshot_download('openbmb/VoxCPM2', revision='7936080b41163874f38610f46f438e2c0757f9fd', ignore_patterns=['*.md'], local_files_only=not setup)
-    except LocalEntryNotFoundError:
-        sys.exit("Model cache missing. Run bash install.sh again with internet access.")
-    for f, h in [('adapter/lora_weights.safetensors', 'fa6036835b83a04ade0d8d9a5cfdf9115e67f3e184bba71030032cad3fe6f227'), ('mid_rt.wav', 'd1f549208dc1d6fd01c2b345237b5ac6dd6912bd48d6e774d055d4a145214a70')]:
-        if not Path(f).is_file() or hashlib.sha256(Path(f).read_bytes()).hexdigest() != h: sys.exit('Invalid asset ' + f)
+    path, use_adapter = resolve_model(setup)
     text = DEMO_TEXT if setup else sys.stdin.read().strip()
     if not 1 <= len(text) <= 1200: sys.exit('Expected 1 to 1200 characters on stdin')
     from speech import speech_text
@@ -55,14 +99,14 @@ def main():
     say('Rendering a sample rant locally. Check your volume.' if setup else 'Rendering locally. Long rants can take a minute or more.')
     import numpy as np, soundfile as sf
     from voxcpm import VoxCPM
-    model = VoxCPM.from_pretrained(path, load_denoiser=False, optimize=False, device='mps', lora_weights_path='adapter')
+    options = {'lora_weights_path': 'adapter'} if use_adapter else {}
+    model = VoxCPM.from_pretrained(path, load_denoiser=False, optimize=False, device='mps', **options)
     tm = model.tts_model
-    layers = [m for m in tm.modules() if hasattr(m, '_base_scaling') and hasattr(m, 'scaling')]
-    if len(layers) != 192: sys.exit('Wrong LoRA layer count')
-    model.set_lora_enabled(True)
+    if use_adapter:
+        layers = [m for m in tm.modules() if hasattr(m, '_base_scaling') and hasattr(m, 'scaling')]
+        if len(layers) != 192: sys.exit('Wrong LoRA layer count')
+        model.set_lora_enabled(True)
     with torch.inference_mode():
-        for m in layers: m.scaling.fill_(m._base_scaling * .5)
-        cache = tm.build_prompt_cache(reference_wav_path='mid_rt.wav')
         parts = []
         for word in text.split():
             if not parts or len(parts[-1]) + len(word) > 190 or (len(parts[-1]) > 100 and parts[-1][-1] in '.?!'):
@@ -71,7 +115,7 @@ def main():
         audio = []
         for i, part in enumerate(parts):
             cap = max(80, len(part.split()) * 5)
-            chunks = [item[0].squeeze().float().cpu().numpy() for item in tm.generate_with_prompt_cache_streaming(target_text=part, prompt_cache=cache, min_len=2, max_len=cap, inference_timesteps=10, cfg_value=2., retry_badcase=False, seed=1000 + i)]
+            chunks = [item[0].squeeze().float().cpu().numpy() for item in tm.generate_with_prompt_cache_streaming(target_text=part, prompt_cache=None, min_len=2, max_len=cap, inference_timesteps=10, cfg_value=2., retry_badcase=False, seed=1000 + i)]
             if len(chunks) >= cap: sys.exit('Generation did not stop normally')
             audio.extend(chunks)
         wav = np.concatenate(audio)
@@ -81,6 +125,7 @@ def main():
             sf.write(tmp.name, wav / max(1, abs(wav).max() / .98), tm.sample_rate)
         os.replace(tmp.name, out)
     play(out, ['Demo input  → ' + DEMO_INPUT, 'Sample rant → ' + DEMO_TEXT] if setup else ())
+    if setup: save_model()
 
 
 if __name__ == '__main__':

@@ -26,8 +26,9 @@ class _TTS:
     sample_rate = 16000
     def __init__(self): self.texts = []
     def modules(self): return [_Layer() for _ in range(192)]
-    def build_prompt_cache(self, **_): return object()
+
     def generate_with_prompt_cache_streaming(self, target_text, **_):
+        if _['prompt_cache'] is not None: raise AssertionError('Unexpected reference')
         self.texts.append(target_text)
         for _ in range(3): yield (_Tensor(np.full(160, .2, dtype=np.float32)),)
 
@@ -50,7 +51,7 @@ class RenderTest(unittest.TestCase):
     def setUp(self):
         self.dir = Path(tempfile.mkdtemp()).resolve()
         self.addCleanup(shutil.rmtree, self.dir)
-        for f in ['render.py', 'speech.py', 'mid_rt.wav']: shutil.copy(HERE / f, self.dir)
+        for f in ['render.py', 'speech.py']: shutil.copy(HERE / f, self.dir)
         (self.dir / 'adapter').mkdir()
         shutil.copy(HERE / 'adapter/lora_weights.safetensors', self.dir / 'adapter')
         spec = importlib.util.spec_from_file_location('render_under_test', self.dir / 'render.py')
@@ -81,6 +82,37 @@ class RenderTest(unittest.TestCase):
                 if not isinstance(e.code, int) and e.code is not None: err.write(str(e.code))
         sys.modules.pop('speech', None)
         return code, out.getvalue(), err.getvalue(), seen[0] if seen else None
+
+    def test_wrong_adapter_fails_before_render(self):
+        (self.dir / 'adapter/lora_weights.safetensors').write_bytes(b'wrong')
+        code, _, err, before = self.run_main([], 'Hello')
+        self.assertNotEqual(code, 0)
+        self.assertIn('invalid V5 adapter', err)
+        self.assertIsNone(before)
+
+    def test_merged_snapshot_needs_no_adapter(self):
+        (self.dir / 'model.safetensors').touch()
+        shutil.rmtree(self.dir / 'adapter')
+        self.tts.modules = mock.Mock(side_effect=AssertionError('Unexpected LoRA'))
+        with mock.patch.dict(self.render.os.environ, RAGEPROMPTER_MERGED_DIR=str(self.dir)):
+            code, _, err, _ = self.run_main([], 'Hello')
+        self.assertEqual(code, 0, err)
+
+    def test_setup_persists_and_clears_merged_snapshot(self):
+        (self.dir / 'model.safetensors').touch()
+        with mock.patch.dict(self.render.os.environ, RAGEPROMPTER_MERGED_DIR=str(self.dir)):
+            self.assertEqual(self.run_main(['--setup'])[0], 0)
+        self.assertEqual(self.render.resolve_model(False), (str(self.dir), False))
+        self.assertNotEqual(self.run_main(['--setup'], afplay=3)[0], 0)
+        self.assertEqual(self.render.resolve_model(False), (str(self.dir), False))
+        self.assertEqual(self.run_main(['--setup'])[0], 0)
+        self.assertFalse((self.dir / 'model.json').exists())
+
+    def test_merged_hub_requires_pin(self):
+        with mock.patch.dict(self.render.os.environ, RAGEPROMPTER_MERGED_REPO='test/merged',
+                             RAGEPROMPTER_MERGED_REVISION='main'):
+            with self.assertRaisesRegex(SystemExit, 'full commit SHA'):
+                self.render.resolve_model(False)
 
     def test_stdin_render_plays_then_completes(self):
         code, out, err, before = self.run_main([], 'You keep pouring it IN. Why?\n')
