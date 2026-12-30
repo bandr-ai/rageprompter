@@ -1,4 +1,4 @@
-import json, re, os, sys, subprocess, hashlib, tempfile, shlex
+import json, re, os, sys, subprocess, tempfile, shlex
 from pathlib import Path
 
 AFPLAY = '/usr/bin/afplay'
@@ -27,7 +27,8 @@ def play(out, after=()):
         say(line)
 
 
-V5_SHA = 'f817d0809f8219d9e0e2682268ca6460a404e6e4b91dbdca6fec7bd26a38e57e'
+MODEL_REPO = 'bandr-ai/rageprompter'
+MODEL_REVISION = '334df2bac550704416c1784ac498baafd83ef5b4'
 
 
 CONFIG = Path('model.json')
@@ -59,23 +60,17 @@ def resolve_model(setup):
         folder = Path(local).expanduser()
         if not folder.is_absolute() or not (folder / 'model.safetensors').is_file():
             sys.exit('RAGEPROMPTER_MERGED_DIR must be an absolute path to a merged snapshot')
-        return str(folder), False
-    use_adapter = not (repo or revision)
-    if use_adapter:
-        repo = 'openbmb/VoxCPM2'
-        revision = '7936080b41163874f38610f46f438e2c0757f9fd'
-        weights = Path('adapter/lora_weights.safetensors')
-        if not weights.is_file() or hashlib.sha256(weights.read_bytes()).hexdigest() != V5_SHA:
-            sys.exit('Missing or invalid V5 adapter. Run bash install.sh again.')
+        return str(folder)
+    if not (repo or revision):
+        repo, revision = MODEL_REPO, MODEL_REVISION
     elif not repo or not re.fullmatch('[0-9a-f]{40}', revision or ''):
         sys.exit('Set RAGEPROMPTER_MERGED_REPO and RAGEPROMPTER_MERGED_REVISION (full commit SHA)')
     from huggingface_hub import snapshot_download
     from huggingface_hub.errors import LocalEntryNotFoundError
     try:
-        path = snapshot_download(repo, revision=revision, ignore_patterns=['*.md'], local_files_only=not setup)
+        return snapshot_download(repo, revision=revision, ignore_patterns=['*.md'], local_files_only=not setup)
     except LocalEntryNotFoundError:
         sys.exit('Model cache missing. Run bash install.sh again with internet access.')
-    return path, use_adapter
 
 
 def main():
@@ -91,7 +86,7 @@ def main():
     except BlockingIOError:
         say('Waiting for another rant to finish')
         fcntl.flock(lock, fcntl.LOCK_EX)
-    path, use_adapter = resolve_model(setup)
+    path = resolve_model(setup)
     text = DEMO_TEXT if setup else sys.stdin.read().strip()
     if not 1 <= len(text) <= 1200: sys.exit('Expected 1 to 1200 characters on stdin')
     from speech import speech_text
@@ -99,13 +94,8 @@ def main():
     say('Rendering a sample rant locally. Check your volume.' if setup else 'Rendering locally. Long rants can take a minute or more.')
     import numpy as np, soundfile as sf
     from voxcpm import VoxCPM
-    options = {'lora_weights_path': 'adapter'} if use_adapter else {}
-    model = VoxCPM.from_pretrained(path, load_denoiser=False, optimize=False, device='mps', **options)
+    model = VoxCPM.from_pretrained(path, load_denoiser=False, optimize=False, device='mps')
     tm = model.tts_model
-    if use_adapter:
-        layers = [m for m in tm.modules() if hasattr(m, '_base_scaling') and hasattr(m, 'scaling')]
-        if len(layers) != 192: sys.exit('Wrong LoRA layer count')
-        model.set_lora_enabled(True)
     with torch.inference_mode():
         parts = []
         for word in text.split():

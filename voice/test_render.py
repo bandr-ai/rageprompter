@@ -17,15 +17,9 @@ class _Tensor:
     def numpy(self): return self.a
 
 
-class _Layer:
-    _base_scaling = 1.0
-    def __init__(self): self.scaling = mock.Mock()
-
-
 class _TTS:
     sample_rate = 16000
     def __init__(self): self.texts = []
-    def modules(self): return [_Layer() for _ in range(192)]
 
     def generate_with_prompt_cache_streaming(self, target_text, **_):
         if _['prompt_cache'] is not None: raise AssertionError('Unexpected reference')
@@ -38,11 +32,11 @@ def _stubs(tts):
     torch.backends = types.SimpleNamespace(mps=types.SimpleNamespace(is_available=lambda: True))
     torch.inference_mode = contextlib.nullcontext
     hub = types.ModuleType('huggingface_hub')
-    hub.snapshot_download = lambda *a, **k: '/stub/model'
+    hub.snapshot_download = mock.Mock(return_value='/stub/model')
     errors = types.ModuleType('huggingface_hub.errors')
     errors.LocalEntryNotFoundError = type('LocalEntryNotFoundError', (Exception,), {})
     voxcpm = types.ModuleType('voxcpm')
-    model = types.SimpleNamespace(tts_model=tts, set_lora_enabled=lambda on: None)
+    model = types.SimpleNamespace(tts_model=tts)
     voxcpm.VoxCPM = types.SimpleNamespace(from_pretrained=lambda *a, **k: model)
     return {'torch': torch, 'huggingface_hub': hub, 'huggingface_hub.errors': errors, 'voxcpm': voxcpm}
 
@@ -52,8 +46,6 @@ class RenderTest(unittest.TestCase):
         self.dir = Path(tempfile.mkdtemp()).resolve()
         self.addCleanup(shutil.rmtree, self.dir)
         for f in ['render.py', 'speech.py']: shutil.copy(HERE / f, self.dir)
-        (self.dir / 'adapter').mkdir()
-        shutil.copy(HERE / 'adapter/lora_weights.safetensors', self.dir / 'adapter')
         spec = importlib.util.spec_from_file_location('render_under_test', self.dir / 'render.py')
         self.render = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(self.render)
@@ -83,17 +75,18 @@ class RenderTest(unittest.TestCase):
         sys.modules.pop('speech', None)
         return code, out.getvalue(), err.getvalue(), seen[0] if seen else None
 
-    def test_wrong_adapter_fails_before_render(self):
-        (self.dir / 'adapter/lora_weights.safetensors').write_bytes(b'wrong')
-        code, _, err, before = self.run_main([], 'Hello')
-        self.assertNotEqual(code, 0)
-        self.assertIn('invalid V5 adapter', err)
-        self.assertIsNone(before)
+    def test_default_is_the_pinned_published_model(self):
+        stubs = _stubs(self.tts)
+        with mock.patch.dict(sys.modules, stubs):
+            for setup in (True, False):
+                self.assertEqual(self.render.resolve_model(setup), '/stub/model')
+                args, kwargs = stubs['huggingface_hub'].snapshot_download.call_args
+                self.assertEqual(args, ('bandr-ai/rageprompter',))
+                self.assertRegex(kwargs['revision'], '^[0-9a-f]{40}$')
+                self.assertEqual(kwargs['local_files_only'], not setup)
 
-    def test_merged_snapshot_needs_no_adapter(self):
+    def test_local_merged_snapshot(self):
         (self.dir / 'model.safetensors').touch()
-        shutil.rmtree(self.dir / 'adapter')
-        self.tts.modules = mock.Mock(side_effect=AssertionError('Unexpected LoRA'))
         with mock.patch.dict(self.render.os.environ, RAGEPROMPTER_MERGED_DIR=str(self.dir)):
             code, _, err, _ = self.run_main([], 'Hello')
         self.assertEqual(code, 0, err)
@@ -102,9 +95,9 @@ class RenderTest(unittest.TestCase):
         (self.dir / 'model.safetensors').touch()
         with mock.patch.dict(self.render.os.environ, RAGEPROMPTER_MERGED_DIR=str(self.dir)):
             self.assertEqual(self.run_main(['--setup'])[0], 0)
-        self.assertEqual(self.render.resolve_model(False), (str(self.dir), False))
+        self.assertEqual(self.render.resolve_model(False), str(self.dir))
         self.assertNotEqual(self.run_main(['--setup'], afplay=3)[0], 0)
-        self.assertEqual(self.render.resolve_model(False), (str(self.dir), False))
+        self.assertEqual(self.render.resolve_model(False), str(self.dir))
         self.assertEqual(self.run_main(['--setup'])[0], 0)
         self.assertFalse((self.dir / 'model.json').exists())
 

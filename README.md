@@ -4,7 +4,7 @@ Turn a one-line coding complaint into a full-blown spoken meltdown.
 
 RagePrompter runs inside **Claude Code** and **Codex**. Your agent writes the rant, your Mac reads it out loud, and with `--do` the agent gets to work on your original request.
 
-The voice is an unofficial, synthetic take on xQc. We trained the V5 voice adapter entirely with **[OpenTrain](https://github.com/bandr-ai/opentrain)**. [Train your own model →](https://github.com/bandr-ai/opentrain#quickstart)
+The voice is an unofficial, synthetic take on xQc. We trained the voice entirely with **[OpenTrain](https://github.com/bandr-ai/opentrain)**. [Train your own model →](https://github.com/bandr-ai/opentrain#quickstart)
 
 ## Install
 
@@ -18,7 +18,7 @@ You’ll need an Apple Silicon Mac, access to this repo and room for a 5 GB mode
 
 ## Hear it
 
-The video uses an earlier voice model. The installer reads the same SSD rant with V5, using text alone.
+The video uses an earlier voice model. The installer reads the same SSD rant with the current one, using text alone.
 
 https://github.com/user-attachments/assets/ed8a7245-37c2-40cf-92fd-efc5d95844e9
 
@@ -66,7 +66,7 @@ afplay "$HOME/.rageprompter/last.wav"
 
 ## Under the hood
 
-Your coding agent handles the writing. [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) generates speech on your Mac with the bundled V5 LoRA adapter at full strength. You don’t need a voice recording or a hosted inference account. Longer rants can take a minute or more to render.
+Your coding agent handles the writing. [RagePrompter](https://huggingface.co/bandr-ai/rageprompter), our fine-tune of [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2), generates speech on your Mac. You don’t need a voice recording or a hosted inference account. Longer rants can take a minute or more to render.
 
 ## How we trained it
 
@@ -74,8 +74,8 @@ Six speech models, roughly 196 hours of xQc recordings, and one question. Can yo
 
 Our first dataset had 17.7 hours of distinct clips. We filtered noise, caught reuploads leaking into validation and kept the stutters. We tried pause annotations, oversampled 96 clips with shifts in delivery and trained a separate variant to nail the first three seconds using 87 short openings. We also tested splitting rants by thought instead of sentence.
 
-Our earlier V3c model heard the same 7.76-second voice clip before every rant. What happens when you take that clip away? The speaker could change halfway through the script.
+An earlier version heard the same 7.76-second voice clip before every rant. What happens when you take that clip away? The speaker could change halfway through the script.
 
-For **V5**, we started again from VoxCPM2. We gave [OpenTrain](https://github.com/bandr-ai/opentrain#quickstart) **1,444 clips (4.18 hours)** and their transcripts. It trained a LoRA for **1,000 steps on one H100** in about 38 minutes. We checked every batch to make sure the model never got a second recording to copy.
+For the current model, we started again from VoxCPM2. We gave [OpenTrain](https://github.com/bandr-ai/opentrain#quickstart) **1,444 clips (4.18 hours)** and their transcripts. It trained a LoRA for **1,000 steps on one H100** in about 38 minutes. We checked every batch to make sure the model never got a second recording to copy.
 
 We tried five takes each of ten lines. One of the hardest was a single word. Ask for “Bro.” and one take came back as “Well.” Very short lines can still go off script.

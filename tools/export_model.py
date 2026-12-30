@@ -1,4 +1,4 @@
-"""Export V5 with full-strength LoRA folded into the pinned VoxCPM2 base.
+"""Export the model with its full-strength LoRA folded into the pinned VoxCPM2 base.
 
 Run with the installed environment, passing a new output directory.
 Keeps adapted matrices in float32 for Apple Silicon. No reference assets.
@@ -26,10 +26,10 @@ def export(out):
     config = json.loads((adapter / "lora_config.json").read_text())["lora_config"]
     path = adapter / "lora_weights.safetensors"
     if hashlib.sha256(path.read_bytes()).hexdigest() != SHA:
-        raise ValueError("Expected V5 step 1000")
+        raise ValueError("Expected the step 1000 adapter")
     scale = config["alpha"] / config["r"]
     if scale != 1:
-        raise ValueError("Unexpected V5 adapter scale")
+        raise ValueError("Unexpected adapter scale")
     base = Path(snapshot_download("openbmb/VoxCPM2", revision=REV, ignore_patterns=["*.md"]))
     weights = load_file(base / "model.safetensors")
     delta = load_file(path)

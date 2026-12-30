@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 command -v uv >/dev/null || { echo "Install uv first (brew install uv)"; exit 1; }
 root="$HOME/.rageprompter"
 mkdir -p "$root"
-cp -R voice/adapter voice/render.py voice/speech.py voice/requirements.txt "$root/"
+cp voice/render.py voice/speech.py voice/requirements.txt "$root/"
 [[ -x "$root/.venv/bin/python" ]] || uv venv --python 3.12 "$root/.venv"
 py="$root/.venv/bin/python"
 uv pip install --python "$py" -r "$root/requirements.txt"

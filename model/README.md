@@ -1,4 +1,5 @@
 ---
+license: apache-2.0
 base_model: openbmb/VoxCPM2
 pipeline_tag: text-to-speech
 language:
@@ -8,7 +9,7 @@ tags:
 - rageprompter
 ---
 
-# RagePrompter V5
+# RagePrompter
 
 Give it a coding rant. It reads it out loud from text alone.
 
@@ -18,7 +19,7 @@ This is an unofficial synthetic voice inspired by xQc. It is not a recording of 
 
 [Install RagePrompter for Claude Code or Codex](https://github.com/bandr-ai/rageprompter#install) on an Apple Silicon Mac. The agent writes the text. The speech model runs locally.
 
-The merged checkpoint includes the full-strength V5 adapter. Load it once, without any additional LoRA or reference audio. For an installation from a local copy of this model, run the following from the RagePrompter repository.
+The merged checkpoint includes the full-strength adapter. Load it once, without any additional LoRA or reference audio. The installer downloads this model for you. To install from a local copy instead, run the following from the RagePrompter repository.
 
 ```sh
 RAGEPROMPTER_MERGED_DIR="/absolute/path/to/model" bash install.sh
