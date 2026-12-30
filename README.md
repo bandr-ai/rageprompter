@@ -62,3 +62,13 @@ afplay "$HOME/.rageprompter/last.wav"
 ## Under the hood
 
 Your coding agent handles the writing. [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) generates speech on your Mac with the V3c LoRA adapter at half strength. Longer rants can take a minute or more to render.
+
+## How we trained it
+
+Six speech models, roughly 196 hours of xQc recordings, and one question. Can you teach a model the difference between a pause and someone trying to get the next word out?
+
+Our first dataset had 17.7 hours of distinct clips. We filtered noise, caught reuploads leaking into validation and kept the stutters. We tried pause annotations, oversampled 96 clips with shifts in delivery and trained a separate variant to nail the first three seconds using 87 short openings. We also tested splitting rants by thought instead of sentence.
+
+We shipped **V3c**, a LoRA trained for 296 steps on **1,444 clips (4.18 hours)**. Every generation uses the same 7.76-second voice reference, also present in training.
+
+With that reference fixed, median ECAPA speaker similarity rose from **0.59 to 0.74** across 14 scripts and two seeds. This measures vocal resemblance. The test included automatic retries, which the local app skips.
