@@ -18,9 +18,9 @@ You’ll need an Apple Silicon Mac, access to this repo and room for a 5 GB mode
 
 ## Hear it
 
-The video uses an earlier voice model. The installer reads the same SSD rant with the current one, using text alone.
+Click the demo to play it with sound. It uses an earlier voice model. The installer reads the same SSD rant with the current one, using text alone.
 
-https://github.com/user-attachments/assets/ed8a7245-37c2-40cf-92fd-efc5d95844e9
+[![RagePrompter reading the SSD rant. Click to play with sound.](assets/demo.gif)](https://github.com/bandr-ai/rageprompter/blob/main/assets/demo.mp4)
 
 ## Examples
 
