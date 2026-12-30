@@ -4,9 +4,7 @@ Turn a one-line coding complaint into a full-blown spoken meltdown.
 
 RagePrompter runs inside **Claude Code** and **Codex**. Your agent writes the rant, your Mac reads it out loud, and with `--do` the agent gets to work on your original request.
 
-[![Play the SSD and Siri demo with sound](assets/demo.gif)](DEMO.md)
-
-[Download the interactive player](https://github.com/bandr-ai/rageprompter/raw/refs/heads/main/assets/player.html) · Open the HTML file locally and tap to unmute mid-rant.
+https://github.com/user-attachments/assets/ed8a7245-37c2-40cf-92fd-efc5d95844e9
 
 ## Install
 
