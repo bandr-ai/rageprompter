@@ -1,8 +1,29 @@
 # RagePrompter
 
-I asked my coding agent to use less disk space. Thirty seconds later we were in a sinking boat.
+Turn a one-line coding complaint into a full-blown spoken meltdown.
 
-**[▶ Listen to the SSD rant](ssd.wav)**　·　Synthetic voice　·　Headphones if you’re at work.
+RagePrompter runs inside **Claude Code** and **Codex**. Your agent writes the rant, your Mac reads it out loud, and with `--do` the agent gets to work on your original request.
+
+![Animated terminal demo showing an SSD complaint turning into a rant about two people in a sinking boat](demo.gif)
+
+**[▶ Hear the full rant · 29s](ssd.wav)**　 /　 [Install](#install)　 /　 [Examples](#examples)
+
+## Install
+
+Paste this into Claude Code or Codex.
+
+```text
+Install https://github.com/bandr-ai/rageprompter following INSTALL.md.
+Play the SSD demo and give me a command to try in a fresh session.
+```
+
+You’ll need an Apple Silicon Mac, access to this repo and room for a 5 GB model plus dependencies. Speech runs locally. [Manual setup and troubleshooting →](INSTALL.md)
+
+## Examples
+
+### Let it rip
+
+Type `/rage` in Claude Code or `$rage` in Codex. By default, it writes and plays the rant without touching your code.
 
 ```text
 /rage im out here trying to save my ssd space and sue aas littel as possieb l but u keep fuckign it up
@@ -10,35 +31,32 @@ I asked my coding agent to use less disk space. Thirty seconds later we were in 
 also siri is dumb and stupid
 ```
 
+**What came out** · [Listen](ssd.wav)
+
 > It’s like I’m on a tiny little boat, I’m scooping water out with my hands, and I look over and you’ve got a bucket.
 >
 > Finally, thank god, he’s got a bucket.
 >
-> **And you’re pouring it IN.**
->
-> Why are you pouring it in? We’re in the same boat!
+> **And you’re pouring it IN.** Why are you pouring it in? We’re in the same boat!
 
-And then, twenty seconds into a maritime emergency, we get back to Siri.
+And about twenty seconds in, it remembers Siri.
 
-> And Siri. Siri’s dumb. No, dumb AND stupid, I need both, I tried it with just the one and it felt like I was letting her off easy.
+> And Siri. Siri’s dumb. No, dumb AND stupid, I need both. I tried it with just the one and it felt like I was letting her off easy.
 
-## Give this to Claude Code or Codex
+### Put it to work
 
 ```text
-Install https://github.com/bandr-ai/rageprompter using INSTALL.md.
-Play the SSD demo, then show me the command for my first rant.
+$rage --do Find out what’s eating my SSD space. Show me the biggest folders. Don’t delete anything.
 ```
 
-Your agent writes the rant. Your Mac says it out loud. The first install downloads about 5 GB of model weights, which is a hell of a thing to do to the guy in the boat.
+Codex can start investigating while the audio renders. The original request sets the limits. Here it can report folder sizes and leave every file in place.
 
-## Make it fix the thing
+### Replay the last rant
 
-Use `/rage` in Claude Code or `$rage` in Codex. Add `--do` to let the agent work on the original request while the voice renders.
-
-```text
-/rage --do Find out what’s eating my SSD space. Show me the biggest folders. Don’t delete anything.
+```sh
+afplay "$HOME/.rageprompter/last.wav"
 ```
 
-The boat is fair game for the voice. “Don’t delete anything” still goes to the coding agent.
+## Under the hood
 
-[Setup, replay and removal](INSTALL.md) · Apple Silicon Mac · Local speech with VoxCPM2 and our V3c adapter
+Your coding agent handles the writing. [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) generates speech on your Mac with the V3c LoRA adapter at half strength. Longer rants can take a minute or more to render.
