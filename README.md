@@ -6,6 +6,8 @@ RagePrompter runs inside **Claude Code** and **Codex**. Your agent writes the ra
 
 [![Play the SSD and Siri demo with sound](assets/demo.gif)](DEMO.md)
 
+[Download the interactive player](https://github.com/bandr-ai/rageprompter/raw/refs/heads/main/assets/player.html) · Open the HTML file locally and tap to unmute mid-rant.
+
 ## Install
 
 Paste this into Claude Code or Codex.
