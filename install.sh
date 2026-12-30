@@ -5,12 +5,12 @@ cd "$(dirname "$0")"
 command -v uv >/dev/null || { echo "Install uv first (brew install uv)"; exit 1; }
 root="$HOME/.rageprompter"
 mkdir -p "$root"
-cp -R adapter render.py mid_rt.wav requirements.txt "$root/"
+cp -R voice/adapter voice/render.py voice/mid_rt.wav voice/requirements.txt "$root/"
 [[ -x "$root/.venv/bin/python" ]] || uv venv --python 3.12 "$root/.venv"
 py="$root/.venv/bin/python"
-uv pip install --python "$py" -r requirements.txt
+uv pip install --python "$py" -r "$root/requirements.txt"
 HF_HUB_DISABLE_XET=1 "$py" "$root/render.py" --setup
-"$py" register.py
+"$py" skills/register.py
 
 cat <<'EXAMPLES'
 
