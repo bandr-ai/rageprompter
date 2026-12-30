@@ -27,11 +27,13 @@ RAGEPROMPTER_MERGED_DIR="/absolute/path/to/model" bash install.sh
 
 ## Run it on Linux, Windows or without a GPU
 
-The `/rage` installer is Mac only. The model runs anywhere [VoxCPM](https://github.com/OpenBMB/VoxCPM) does. It uses an NVIDIA GPU if you have one (about 8 GB of VRAM) and falls back to the CPU, which is slower.
+The `/rage` installer is Mac only. The model runs anywhere [VoxCPM](https://github.com/OpenBMB/VoxCPM) does. It uses an NVIDIA GPU if you have one (about 8 GB of VRAM) and falls back to the CPU, which is slower and needs about 10 GB of free memory.
 
 ```sh
 pip install voxcpm==2.0.3 torch==2.8.0 torchaudio==2.8.0
 ```
+
+On a minimal Linux install, also run `apt install libgomp1`.
 
 ```python
 import soundfile as sf
@@ -42,7 +44,7 @@ wav = model.generate(text="Bro, I asked you to rename one file. Why did you dele
 sf.write("rant.wav", wav, model.tts_model.sample_rate)
 ```
 
-Keep each line under about 190 characters. If a take drops words, run it again. We tested this on a Mac, on both the GPU and the CPU. We haven't tested NVIDIA, Linux or Windows yet.
+Keep each line under about 190 characters. If a take drops words, run it again. We tested this on a Mac and on ARM Linux with only a CPU. We haven't tested NVIDIA, Intel or AMD Linux, or Windows yet.
 
 ## Training
 
