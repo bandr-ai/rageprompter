@@ -14,7 +14,7 @@ HF_HUB_DISABLE_XET=1 "$py" "$root/render.py" --setup
 
 cat <<'EXAMPLES'
 
-Ready. Open a fresh session and paste one of these to hear a new rant.
+Ready. In a fresh session, paste one of these. You will see a short status, hear the rant, then read it.
 
 Claude Code
 /rage im out here trying to save my ssd space and use as little as possible but u keep fucking it up. also siri is dumb and stupid
@@ -22,5 +22,5 @@ Claude Code
 Codex
 $rage im out here trying to save my ssd space and use as little as possible but u keep fucking it up. also siri is dumb and stupid
 
-Replace the complaint with your own. Add --do after the command only if you want code changes.
+Use your own complaint. Put --do right after the command to also have the agent do the coding task.
 EXAMPLES

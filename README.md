@@ -47,7 +47,11 @@ And about twenty seconds in, it remembers Siri.
 $rage --do Find out what’s eating my SSD space. Show me the biggest folders. Don’t delete anything.
 ```
 
-Codex can start investigating while the audio renders. The original request sets the limits. Here it can report folder sizes and leave every file in place.
+The agent plays the rant first and starts on the request once playback ends. The original request sets the limits. Here it can report folder sizes and leave every file in place.
+
+### Keep the surprise
+
+The rant reaches the speech renderer as a normal, visible shell command. If you expand that tool call, for example the Bash preview in Claude Code, it shows the full text before you hear it. Leave it collapsed to hear it first.
 
 ### Replay the last rant
 

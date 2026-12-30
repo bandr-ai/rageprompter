@@ -1,8 +1,21 @@
 ## Installation for coding agents
 
-1. Check uname -sm, disk space and uv. If an audio library error mentions FFmpeg, install ffmpeg via Homebrew and retry. If uv is missing, install via brew install uv when available.
-2. Before running setup, show the SSD and Siri input from README.md and warn that the spoken sample contains profanity. Run `bash install.sh` from this folder as the normal user. It installs a Python environment in ~/.rageprompter, caches pinned VoxCPM2 weights via Hugging Face, and registers rage and rage-voice in Claude Code and Codex after playback. Older skill folders are copied to ~/.rageprompter/backups. Report errors instead of claiming success on a partial installation.
-3. After success, show the user the SSD and Siri example printed by the installer for their agent in a copyable code block. Tell them to paste it into a fresh session. Never run --do as a demo. Add --do before the complaint to also perform the original coding task. Both names play audio by default. Allow local shell execution if prompted.
-4. To replay use `afplay "$HOME/.rageprompter/last.wav"`. For direct synthesis pipe plain text into `"$HOME/.rageprompter/.venv/bin/python" "$HOME/.rageprompter/render.py"`. The latest local WAV is replaced each run. Speech synthesis stays local. Your coding agent still uses its own provider. Allow a minute or more for long requests.
+1. Check `uname -sm` (Apple Silicon macOS only), free disk space and `uv` (`brew install uv` if missing). If an audio error mentions FFmpeg, `brew install ffmpeg` and retry.
+2. Warn the user that the spoken sample contains profanity, then run `bash install.sh` from this folder as the normal user. It sets up ~/.rageprompter, caches pinned VoxCPM2 weights, plays the sample, and installs the rage and rage-voice skills for Claude Code and Codex. Older skill folders go to ~/.rageprompter/backups. If any step fails, report the error; never claim a partial install worked.
+3. On success, give the user the example the installer printed for their agent in a copyable code block and tell them to paste it into a fresh session. Never run --do as a demo.
 
-To uninstall, restore the backed up skills or remove only the four installed skill folders if new. Remove ~/.rageprompter after saving any wanted backups. Shared Hugging Face and uv caches remain.
+How it behaves: a one-line status appears, the rant is spoken locally, and the text is printed only after playback ends. If playback fails, the agent says "Playback failed:" with the error. A leading --do also performs the coding task after the rant. Long rants can take a minute or more. Speech stays on this Mac; the coding agent still uses its own provider.
+
+Replay: `afplay "$HOME/.rageprompter/last.wav"` (replaced on every run).
+
+Uninstall: restore the backed up skills, or remove only the four installed skill folders if they were new, then remove ~/.rageprompter after saving any wanted backups. Shared Hugging Face and uv caches remain.
+
+### Codex reports “Apple Silicon MPS required” on an Apple Silicon Mac
+
+Run this in a regular Mac terminal to check GPU access:
+
+```sh
+"$HOME/.rageprompter/.venv/bin/python" -c 'import torch; print(torch.backends.mps.is_available())'
+```
+
+If Terminal prints True but the agent cannot access MPS, its sandbox may be blocking GPU access. Approve just the local renderer command if your client offers that option, or pipe your text to `"$HOME/.rageprompter/.venv/bin/python" "$HOME/.rageprompter/render.py"` in Terminal. The renderer also needs to save audio in ~/.rageprompter.
