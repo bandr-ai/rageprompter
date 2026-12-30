@@ -16,7 +16,13 @@ except LocalEntryNotFoundError:
     sys.exit("Model cache missing. Run bash install.sh again with internet access.")
 for f,h in [('adapter/lora_weights.safetensors','fa6036835b83a04ade0d8d9a5cfdf9115e67f3e184bba71030032cad3fe6f227'),('mid_rt.wav','d1f549208dc1d6fd01c2b345237b5ac6dd6912bd48d6e774d055d4a145214a70')]:
     if not Path(f).is_file() or hashlib.sha256(Path(f).read_bytes()).hexdigest()!=h: sys.exit('Invalid asset '+f)
-text='Once. I click undo once, one time, and the entire canvas is just gone.' if setup else sys.stdin.read().strip()
+if setup:
+    text='Undo deletes the whole fucking canvas. I said "oops" and it burned down the museum.'
+    print('Demo input  → I hit undo once and my whole drawing disappears.', flush=True)
+    print('Sample rant →', text, flush=True)
+    print('Rendering this sample locally. Check your volume.', flush=True)
+else:
+    text=sys.stdin.read().strip()
 if not 1<=len(text)<=1200: sys.exit('Expected 1 to 1200 characters on stdin')
 text=re.sub(r'\b[A-Z]{4,}\b',lambda m:m[0].lower(),text)
 import torch,numpy as np,soundfile as sf
