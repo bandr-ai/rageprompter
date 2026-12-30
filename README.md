@@ -16,6 +16,8 @@ Install RagePrompter from https://github.com/bandr-ai/rageprompter. Follow INSTA
 
 You’ll need an Apple Silicon Mac, access to this repo and room for a 5 GB model plus dependencies. Speech runs locally. [Manual setup and troubleshooting →](INSTALL.md)
 
+On Linux or Windows? The `/rage` command is Mac only for now, but you can [run the voice model yourself](https://huggingface.co/bandr-ai/rageprompter#run-it-on-linux-windows-or-without-a-gpu).
+
 ## Hear it
 
 Click the demo to play it with sound. This is the model you’ll install, reading from text alone. The installer plays the same rant.

@@ -25,6 +25,25 @@ The merged checkpoint includes the full-strength adapter. Load it once, without 
 RAGEPROMPTER_MERGED_DIR="/absolute/path/to/model" bash install.sh
 ```
 
+## Run it on Linux, Windows or without a GPU
+
+The `/rage` installer is Mac only. The model runs anywhere [VoxCPM](https://github.com/OpenBMB/VoxCPM) does. It uses an NVIDIA GPU if you have one (about 8 GB of VRAM) and falls back to the CPU, which is slower.
+
+```sh
+pip install voxcpm==2.0.3 torch==2.8.0 torchaudio==2.8.0
+```
+
+```python
+import soundfile as sf
+from voxcpm import VoxCPM
+
+model = VoxCPM.from_pretrained("bandr-ai/rageprompter", load_denoiser=False, optimize=False)
+wav = model.generate(text="Bro, I asked you to rename one file. Why did you delete the whole folder?")
+sf.write("rant.wav", wav, model.tts_model.sample_rate)
+```
+
+Keep each line under about 190 characters. If a take drops words, run it again. We tested this on a Mac, on both the GPU and the CPU. We haven't tested NVIDIA, Linux or Windows yet.
+
 ## Training
 
 [OpenTrain](https://github.com/bandr-ai/opentrain#quickstart) trained a rank-16 LoRA on the language and diffusion components of [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2/tree/7936080b41163874f38610f46f438e2c0757f9fd). The dataset comprised 1,444 English speech clips from xQc stream recordings and transcripts, about 4.18 hours. Training used one H100 for 1,000 updates with an effective batch size of 16. The training loader reported zero reference batches and zero audio prompt tokens.
