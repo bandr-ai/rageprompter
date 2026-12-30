@@ -4,6 +4,8 @@ Turn a one-line coding complaint into a full-blown spoken meltdown.
 
 RagePrompter runs inside **Claude Code** and **Codex**. Your agent writes the rant, your Mac reads it out loud, and with `--do` the agent gets to work on your original request.
 
+We trained the voice adapter entirely with **[OpenTrain](https://github.com/bandr-ai/opentrain)**. [Train your own model →](https://github.com/bandr-ai/opentrain#quickstart)
+
 https://github.com/user-attachments/assets/ed8a7245-37c2-40cf-92fd-efc5d95844e9
 
 ## Install
@@ -69,6 +71,6 @@ Six speech models, roughly 196 hours of xQc recordings, and one question. Can yo
 
 Our first dataset had 17.7 hours of distinct clips. We filtered noise, caught reuploads leaking into validation and kept the stutters. We tried pause annotations, oversampled 96 clips with shifts in delivery and trained a separate variant to nail the first three seconds using 87 short openings. We also tested splitting rants by thought instead of sentence.
 
-We shipped **V3c**, a LoRA trained for 296 steps on **1,444 clips (4.18 hours)**. Every generation uses the same 7.76-second voice reference, also present in training.
+We used [OpenTrain](https://github.com/bandr-ai/opentrain#how-it-works) to fine-tune OpenBMB’s VoxCPM2 for 296 steps on **1,444 clips (4.18 hours)**. The resulting **V3c** LoRA is bundled in this repo. Every generation uses the same 7.76-second voice reference, also present in training.
 
 With that reference fixed, median ECAPA speaker similarity rose from **0.59 to 0.74** across 14 scripts and two seeds. This measures vocal resemblance. The test included automatic retries, which the local app skips.
